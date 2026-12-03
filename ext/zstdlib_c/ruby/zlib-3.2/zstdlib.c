@@ -47,7 +47,9 @@
 
 #if defined(HAVE_TYPE_Z_SIZE_T)
 typedef uLong (*checksum_func)(uLong, const Bytef*, z_size_t);
+# undef crc32
 # define crc32 crc32_z
+# undef adler32
 # define adler32 adler32_z
 #else
 typedef uLong (*checksum_func)(uLong, const Bytef*, uInt);
@@ -379,10 +381,7 @@ finalizer_warn(const char *msg)
   static VALUE 
   rb_zstd_version(VALUE klass) 
   { 
-      VALUE str; 
-      str = rb_str_new2(ZSTD_versionString()); 
-      OBJ_TAINT(str); 
-      return str; 
+      return rb_str_new2(ZSTD_versionString()); 
   }
 
 /*
@@ -618,8 +617,20 @@ static const struct zstream_funcs deflate_funcs = {
     deflateReset, deflateEnd, deflate,
 };
 
+static int 
+zstdlib_inflate(z_streamp strm, int flush) 
+{ 
+    struct zstream *z = (struct zstream *)((char *)strm - offsetof(struct zstream, stream)); 
+    if (ZWRAP_getDecompressionType() != ZWRAP_FORCE_ZLIB && strm->reserved != 0 && strm->avail_in == 0) { 
+        if (ZSTREAM_IS_FINISHED(z)) 
+            return Z_STREAM_END; 
+        if (flush == Z_FINISH) 
+            return Z_BUF_ERROR; 
+    } 
+    return inflate(strm, flush); 
+}
 static const struct zstream_funcs inflate_funcs = {
-    inflateReset, inflateEnd, inflate,
+    inflateReset, inflateEnd, zstdlib_inflate,
 };
 
 struct zstream_run_args {
@@ -4752,7 +4763,7 @@ Init_zstdlib_c(void)
     /* No compression, passes through data untouched.  Use this for appending
      * pre-compressed data to a deflate stream.
      */
-    rb_define_const(mZlib, "NO_COMPRESSION", INT2FIX(Z_NO_COMPRESSION));
+    rb_define_const(mZlib, "NO_COMPRESSION", INT2FIX(Z_BEST_SPEED));
     /* Fastest compression level, but with the lowest space savings. */
     rb_define_const(mZlib, "BEST_SPEED", INT2FIX(Z_BEST_SPEED));
     /* Slowest compression level, but with the best space savings. */

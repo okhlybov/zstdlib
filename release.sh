@@ -2,7 +2,7 @@
 
 set -e
 
-git diff --quiet || { echo "Uncommitted changes found. Commit things first!"; exit; }
+git diff --quiet && git diff --cached --quiet && [ -z "$(git ls-files --others --exclude-standard)" ] || { echo "Uncommitted or untracked changes found. Commit things first!"; exit 1; }
 
 rm -rf pkg
 

@@ -1,3 +1,16 @@
+# 0.16.0
+
+Updated Zstd to `1.6.0`
+
+Added support for MRI Ruby version `4.0` and completed Ruby `3.4` extension source
+
+Dropped support for Ruby `< 3.0` (including `2.7`)
+
+Upgraded rake-compiler-dock to `1.12.0`
+
+Fixed `Zstdlib.crc_table` (`HAVE_TYPE_Z_CRC_T`), enabled `crc32_combine` / `adler32_combine` and `size_t` checksum functions, aligned `Zstdlib::NO_COMPRESSION` with `BEST_SPEED`, and disabled `Gzip*` classes (`GZIP_SUPPORT=0`)
+
+
 # 0.15.0
 
 Updated Zstd to `1.5.7`

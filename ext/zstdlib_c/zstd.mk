@@ -11,5 +11,8 @@ LIB = ../libzstd.a
 $(LIB) : $(OBJS)
 	$(AR) cr $@ $^
 
+%.o : %.S
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
+
 clean :
 	$(RM) -f $(LIB) $(OBJS)

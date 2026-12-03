@@ -6,20 +6,20 @@ require 'fileutils'
 include RbConfig
 include FileUtils
 
-ZSTD_VERSION = '1.5.7'
+ZSTD_VERSION = '1.6.0'
 ZLIB_VERSION = '1.3.1'
 
-RB_VERSION = CONFIG['MAJOR']+'.'+CONFIG['MINOR']
+RB_VERSION = Gem::Version.new("#{CONFIG['MAJOR']}.#{CONFIG['MINOR']}")
 
 # Review requirements with every new zlib module release!
-ZMOD_VERSION =  if    RB_VERSION >= '2.5' then '3.3'
-                elsif RB_VERSION >= '2.3' then '3.2'
-                else  RB_VERSION
-                end
+ZMOD_VERSION = if RB_VERSION >= Gem::Version.new('4.0') then '4.0'
+               elsif RB_VERSION >= Gem::Version.new('3.4') then '3.4'
+               else '3.3'
+               end
 
 # For cross compiling
-ENV['CC'] = RbConfig::CONFIG['CC']
-ENV['LD'] = RbConfig::CONFIG['LD']
+ENV['CC'] = RbConfig::CONFIG['CC'] if RbConfig::CONFIG['CC']
+ENV['LD'] = RbConfig::CONFIG['LD'] if RbConfig::CONFIG['LD']
 
 root = File.dirname(__FILE__)
 
@@ -32,9 +32,14 @@ cp "#{zmod}/zstdlib.c", 'zstdlib.c'
 
 $srcs = ['zstdlib.c']
 
-$CFLAGS += ' -fomit-frame-pointer -ffast-math -O3'
-$CPPFLAGS += " -I#{zlib} -I#{zlibwrapper} -I#{zstd} -DZWRAP_USE_ZSTD=1 -DGZIP_SUPPORT=1"
-$LDFLAGS += ' -s'
+$CFLAGS += ' -fomit-frame-pointer -O3'
+$CPPFLAGS += " -I#{zlib} -I#{zlibwrapper} -I#{zstd}" \
+             ' -DZWRAP_USE_ZSTD=1 -DGZIP_SUPPORT=0' \
+             ' -DHAVE_CRC32_COMBINE -DHAVE_ADLER32_COMBINE' \
+             ' -DHAVE_TYPE_Z_CRC_T' \
+             ' -DHAVE_CRC32_Z -DHAVE_ADLER32_Z -DHAVE_ZLIB_SIZE_T_FUNCS'
+have_header('unistd.h')
+$LDFLAGS += ' -s' unless /darwin/ =~ CONFIG['target_os']
 $LOCAL_LIBS += ' libzlibwrapper.a libz.a libzstd.a'
 
 create_makefile('zstdlib_c')

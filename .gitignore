@@ -1,0 +1,17 @@
+*.gem
+Gemfile.lock
+/pkg/
+/tmp/
+/lib/**/*.so
+/lib/**/*.bundle
+/lib/[0-9]*/
+/ext/zstdlib_c/Makefile
+/ext/zstdlib_c/mkmf.log
+/ext/zstdlib_c/zstdlib.c
+/ext/zstdlib_c/*.o
+/ext/zstdlib_c/*.a
+/ext/zstdlib_c/*.so
+/ext/zstdlib_c/*.bundle
+/ext/zstdlib_c/zlib/
+/ext/zstdlib_c/zstd/
+/ext/zstdlib_c/zlibwrapper/
