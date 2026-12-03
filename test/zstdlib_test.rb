@@ -7,7 +7,7 @@ class ZstdlibTest < Test::Unit::TestCase
   def test_versions
     assert_equal '1.6.0', Zstdlib::ZSTD_VERSION
     assert_equal '1.6.0', Zstdlib.zstd_version
-    assert_equal '1.3.1', Zstdlib::ZLIB_VERSION
+    assert_equal '1.4', Zstdlib::ZLIB_VERSION
     assert_equal '3.2.3', Zstdlib::VERSION
   end
 

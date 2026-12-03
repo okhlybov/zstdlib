@@ -7,7 +7,7 @@ include RbConfig
 include FileUtils
 
 ZSTD_VERSION = '1.6.0'
-ZLIB_VERSION = '1.3.1'
+ZLIB_VERSION = '1.4'
 
 RB_VERSION = Gem::Version.new("#{CONFIG['MAJOR']}.#{CONFIG['MINOR']}")
 
@@ -39,6 +39,7 @@ $CPPFLAGS += " -I#{zlib} -I#{zlibwrapper} -I#{zstd}" \
              ' -DHAVE_TYPE_Z_CRC_T' \
              ' -DHAVE_CRC32_Z -DHAVE_ADLER32_Z -DHAVE_ZLIB_SIZE_T_FUNCS'
 have_header('unistd.h')
+have_header('stdarg.h')
 $LDFLAGS += ' -s' unless /darwin/ =~ CONFIG['target_os']
 $LOCAL_LIBS += ' libzlibwrapper.a libz.a libzstd.a'
 

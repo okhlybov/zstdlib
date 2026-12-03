@@ -2,6 +2,8 @@
 
 Updated Zstd to `1.6.0`
 
+Updated Zlib to `1.4`
+
 Added support for MRI Ruby version `4.0` and completed Ruby `3.4` extension source
 
 Dropped support for Ruby `< 3.0` (including `2.7`)
